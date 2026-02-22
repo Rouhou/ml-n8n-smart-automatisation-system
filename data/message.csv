@@ -1,0 +1,10 @@
+message,category
+Bonjour le riz parfumé est-il disponible ?,Information
+Avez-vous du sucre en stock ?,Information
+Le lait que j’ai acheté est périmé,Réclamation
+Le produit était cassé,Réclamation
+Je veux commander 5 cartons d’eau,Commande
+Je souhaite acheter 10 sacs de riz,Commande
+Urgent ! Le paiement par Wave ne fonctionne pas,Urgence
+Le terminal de paiement est en panne,Urgence
+

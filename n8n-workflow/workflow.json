@@ -1,0 +1,412 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "client-message",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1040,
+        -96
+      ],
+      "id": "7cce51dc-e266-448d-b3ac-7416b032b74e",
+      "name": "Webhook",
+      "webhookId": "8e6345b1-7937-4016-8813-65dbdec6795c"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.prediction }}",
+                    "rightValue": "Information",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "afe8a95c-5ee2-4a32-808a-e8bedf13e929"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5de9736b-5aa8-413c-b5e0-702145bc00a1",
+                    "leftValue": "={{ $json.prediction }}",
+                    "rightValue": "Commande",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4e441d0e-e143-4167-bb1a-7c25121cd0bd",
+                    "leftValue": "={{ $json.prediction }}",
+                    "rightValue": "Réclamation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5ef9f241-8008-4867-98d0-97628f59d45f",
+                    "leftValue": "={{ $json.prediction }}",
+                    "rightValue": "Urgence",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        320
+      ],
+      "id": "f05c3dd6-0aa7-45b4-9dae-1604bed70e5b",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email_tech.to }}",
+        "subject": "={{ $json.email_tech.subject }}",
+        "message": "={{ $json.email_tech.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        112
+      ],
+      "id": "87005aa5-d540-4bcd-9bb5-6ab4033aae7a",
+      "name": "Send a message",
+      "webhookId": "03fbe117-7232-4077-838e-896beedba06c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AlPRoXVAhiXWkR7E",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"priority\": \"{{ $('getJsonFromAgent').item.json.priority }}\",\n  \"categorie\": \"{{ $('getJsonFromAgent').item.json.final_category }}\",\n \"response\": \"{{ $('getJsonFromAgent').item.json.response }}\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        656,
+        -80
+      ],
+      "id": "6ebbb085-2e77-4f9a-ae6f-6a4593eebbf7",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "console.log($('AI Agent').all())\nreturn [\n  {\n    json: {\n      prediction: $('AI Agent').all()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -80
+      ],
+      "id": "ac64b78f-52ea-4a43-b981-47772e293c98",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/predict",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"message\": \"{{$json.body.message}}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -848,
+        -96
+      ],
+      "id": "c3104f88-694b-475d-8b83-c73b934598f1",
+      "name": "getUserRequest"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Catégorie ML: {{$('takeDecision').item.json.category}}\nConfiance: {{$('takeDecision').item.json.confidence}}\nMessage: {{$('takeDecision').item.json.message}}",
+        "options": {
+          "systemMessage": "=Tu es un agent intelligent pour gérer les messages clients d'une supérette.\n\nTu reçois :\n- La catégorie ML prédite\n- Le score de confiance\n- Le message client\n- La date et l'heure de réception\n\nRègles :\n1. Si la confiance > 0.85 : respecter la catégorie ML.\n2. Si la confiance < 0.85 : analyser le message et décider de la catégorie finale.\n3. Préparer l’action appropriée :\n   - \"send_email\" → envoyer une réponse au client\n   - \"escalate\" → notifier immédiatement le responsable/service technique\n   - \"normal_reply\" → répondre avec un message générique\n4. Préparer les mails à envoyer directement, avec :\n   - Pour le client : texte de réponse\n   - Pour le service technique : message complet avec catégorie, date/heure, message original, raison/contexte\n\nRépond uniquement avec un JSON valide, contenant :\n{\n  \"final_category\": \"Commande / Réclamation / Information / Urgence\",\n  \"action\": \"send_email / escalate / normal_reply\",\n  \"priority\": 1-4,\n  \"response\": \"Texte de réponse à envoyer au client\",\n  \"email_tech\": {\n      \"to\": \"issalaye450@gmail.com\",\n      \"subject\": \"Nouveau message client - {{$('takeDecision').item.json.category}}\",\n      \"body\": \"Message reçu le {{ $json.date }} à {{ $json.time }} : {{$('takeDecision').item.json.message}}\n\\nCatégorie : {{$('takeDecision').item.json.category}}\n\\nRaison / Contexte : {{response}}\"\n  }\n}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -304,
+        112
+      ],
+      "id": "8c04e3c5-d5c5-4cb8-a0fe-89e60b0aa67e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        352
+      ],
+      "id": "fe53527e-174d-4e09-b725-04c11ac710a5",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Fku4yPrFkCgOi9zR",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Node: Parse LLM JSON proprement\nconst llmText = $input.first().json.output;  // ou $json.body selon ton Node Groq\n\n// Extraire le JSON contenu dans le texte\nconst jsonMatch = llmText.match(/```json([\\s\\S]*?)```/);\n\nif (!jsonMatch) {\n  throw new Error(\"Impossible de trouver un JSON valide dans la sortie de l'agent\");\n}\n\nconst agentJSON = JSON.parse(jsonMatch[1].trim());\n\nreturn [\n  {\n    json: {\n      final_category: agentJSON.final_category,\n      action: agentJSON.action,\n      priority: agentJSON.priority,\n      response: agentJSON.response,\n      email_tech: {\n        to: agentJSON.email_tech.to,\n        subject: agentJSON.email_tech.subject,\n        body: agentJSON.email_tech.body\n      }\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        112
+      ],
+      "id": "328f9e5c-575e-49f2-9d9e-eea9e3a19482",
+      "name": "getJsonFromAgent"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0d839669-f273-4641-a6f7-3e912058edaa",
+              "leftValue": "={{$json[\"confidence\"]}}",
+              "rightValue": 0.85,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1056,
+        128
+      ],
+      "id": "ba027b1c-b076-47c7-9fb8-f2fb18c61649",
+      "name": "takeDecision"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Générer date et heure actuelles\nconst now = new Date();\n\nconst jours = [\"Dimanche\",\"Lundi\",\"Mardi\",\"Mercredi\",\"Jeudi\",\"Vendredi\",\"Samedi\"];\nconst mois = [\"janvier\",\"février\",\"mars\",\"avril\",\"mai\",\"juin\",\"juillet\",\"août\",\"septembre\",\"octobre\",\"novembre\",\"décembre\"];\n\n\nconst jourNom = jours[now.getDay()];\nconst jourNum = now.getDate();\nconst moisNom = mois[now.getMonth()];\nconst annee = now.getFullYear();\n\n// Construire la date formatée\nconst formattedDate = `${jourNom} ${jourNum} ${moisNom} ${annee}`;\nreturn [\n  {\n    json: {\n      \"date\" : formattedDate,\n      \"time\" : now.toISOString().split(\"T\")[1].slice(0,5)\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -848,
+        32
+      ],
+      "id": "fd3d0954-f1bf-4293-9a7d-40b026e9d8d5",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "getUserRequest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getUserRequest": {
+      "main": [
+        [
+          {
+            "node": "takeDecision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "getJsonFromAgent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getJsonFromAgent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "takeDecision": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5251adc8366816a5025513968e9722dd18f69c810638abf43c6464335895ec13"
+  }
+}
